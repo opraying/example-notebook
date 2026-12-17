@@ -1,0 +1,6 @@
+_build/
+.mooncakes/
+dist/
+scratchpad/
+moon.work*
+.DS_Store
