@@ -102,7 +102,6 @@ fn render_sidebar_row(
 
 ///|
 fn render_sidebar(
-  ctx : @Ui.ViewCtx[Unit],
   dispatch_ref : Ref[(NotebookMsg) -> Unit],
   m : NotebookModel,
 ) -> @Ui.ViewNode[NotebookMsg, @Ui.NoEnv] {
@@ -121,7 +120,6 @@ fn render_sidebar(
         @UiNative.vstack(spacing=10.0, padding=@UiNative.Insets::all(14.0), [
           @UiNative.label("New Note", font_size=14.0, weight=Semibold),
           @UiKitComponents.input(
-            ctx,
             value=m.note_title_draft,
             placeholder="Note title",
             on_input=fn(s) { dispatch_msg(dispatch_ref, EditNoteTitle(s)) },
@@ -139,7 +137,6 @@ fn render_sidebar(
           @UiNative.hstack(spacing=8.0, align=Center, [
             @UiNative.spacer(),
             @UiKitComponents.button(
-              ctx,
               "Cancel",
               variant="secondary",
               on_press=fn(_) {
@@ -149,7 +146,6 @@ fn render_sidebar(
               key="cancel-note-btn",
             ),
             @UiKitComponents.button(
-              ctx,
               "Add to Inbox",
               variant="primary",
               disabled=m.note_title_draft.trim().is_empty(),
@@ -246,7 +242,6 @@ fn render_sidebar(
       ),
       @UiNative.vstack(padding=@UiNative.Insets::xy(10.0, 0.0), [
         @UiKitComponents.input(
-          ctx,
           value=m.query,
           placeholder="Search trip notes…",
           on_input=fn(q) { dispatch_msg(dispatch_ref, SetQuery(q)) },
@@ -333,7 +328,6 @@ fn render_stat_card(
 
 ///|
 fn render_queue_pane(
-  ctx : @Ui.ViewCtx[Unit],
   dispatch_ref : Ref[(NotebookMsg) -> Unit],
   seg_sig : @Reactive.Signal[String],
   m : NotebookModel,
@@ -376,7 +370,6 @@ fn render_queue_pane(
   header_children.push(@UiNative.spacer())
   header_children.push(
     @UiKitComponents.segmented_control(
-      ctx,
       [("All", "All"), ("Today", "Today"), ("Upcoming", "Upcoming")],
       seg_sig,
       on_change=fn(f) { dispatch_msg(dispatch_ref, SetFilter(f)) },
@@ -638,7 +631,6 @@ fn render_queue_pane(
                     ),
                     @UiNative.spacer(),
                     @UiKitComponents.button(
-                      ctx,
                       "Archive",
                       variant="primary",
                       size="sm",
@@ -697,7 +689,6 @@ fn render_queue_pane(
                 @UiNative.label("New Task", font_size=14.0, weight=Semibold),
                 @UiNative.label(selected_title, font_size=12.0, color=Secondary),
                 @UiKitComponents.input(
-                  ctx,
                   value=m.task_draft,
                   placeholder="Task title",
                   on_input=fn(s) {
@@ -709,7 +700,6 @@ fn render_queue_pane(
                 @UiNative.hstack(spacing=8.0, align=Center, [
                   @UiNative.spacer(),
                   @UiKitComponents.button(
-                    ctx,
                     "Cancel",
                     variant="secondary",
                     on_press=fn(_) {
@@ -719,7 +709,6 @@ fn render_queue_pane(
                     key="cancel-task-btn",
                   ),
                   @UiKitComponents.button(
-                    ctx,
                     "Add Task",
                     variant="primary",
                     disabled=m.task_draft.trim().is_empty(),
@@ -753,7 +742,6 @@ fn render_queue_pane(
 
 ///|
 fn render_reader_pane(
-  ctx : @Ui.ViewCtx[Unit],
   dispatch_ref : Ref[(NotebookMsg) -> Unit],
   m : NotebookModel,
   selected_doc : TravelDoc?,
@@ -830,7 +818,6 @@ fn render_reader_pane(
       }
       toolbar_items.push(
         @UiKitComponents.button(
-          ctx,
           "Copy Note",
           variant="secondary",
           size="sm",
@@ -1010,7 +997,6 @@ fn render_reader_pane(
         article.push(
           @UiNative.hstack(spacing=10.0, align=Center, [
             @UiKitComponents.progress(
-              ctx,
               value=done_cnt.to_double() * 100.0 / total_cnt.to_double(),
               testid="reader-progress",
               key="reader-progress",
@@ -1446,15 +1432,15 @@ pub fn notebook_app() -> @Ui.UiComp[Unit, NotebookModel, NotebookMsg, @Ui.NoEnv]
           }
       }
     },
-    view=fn(ctx, m) {
+    view=fn(_, m) {
       let selected_doc = find_document(m.documents, m.document_id)
       let panes : Array[@Ui.ViewNode[NotebookMsg, @Ui.NoEnv]] = []
       if m.show_sidebar {
-        panes.push(render_sidebar(ctx, dispatch_ref, m))
+        panes.push(render_sidebar(dispatch_ref, m))
         panes.push(@UiNative.divider(vertical=true, key="sidebar-divider"))
       }
-      panes.push(render_queue_pane(ctx, dispatch_ref, seg_sig, m, selected_doc))
-      panes.push(render_reader_pane(ctx, dispatch_ref, m, selected_doc))
+      panes.push(render_queue_pane(dispatch_ref, seg_sig, m, selected_doc))
+      panes.push(render_reader_pane(dispatch_ref, m, selected_doc))
       @UiNative.hstack(
         spacing=0.0,
         fill_cross=true,
