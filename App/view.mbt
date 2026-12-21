@@ -370,8 +370,12 @@ fn render_queue_pane(
   header_children.push(@UiNative.spacer())
   header_children.push(
     @UiKitComponents.segmented_control(
-      [("All", "All"), ("Today", "Today"), ("Upcoming", "Upcoming")],
-      seg_sig,
+      segments=[
+        @UiKitComponents.Item::new("All"),
+        @UiKitComponents.Item::new("Today"),
+        @UiKitComponents.Item::new("Upcoming"),
+      ],
+      selected=seg_sig,
       on_change=fn(f) { dispatch_msg(dispatch_ref, SetFilter(f)) },
       id="task-filter",
       testid="task-filter",
